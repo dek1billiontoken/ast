@@ -3,14 +3,18 @@
 pub mod auth;
 pub mod download;
 pub mod fetch;
+pub mod jwt;
 pub mod meta;
 pub mod pages;
 pub mod ping;
+pub mod redirect;
 pub mod reset;
 pub mod reviews;
 pub mod search;
+pub mod ssti;
 pub mod upload;
 pub mod users;
+pub mod xxe;
 
 /// Shared HTML shell: red "vulnerable testbed" banner + simple nav.
 pub fn layout(title: &str, body: &str) -> String {

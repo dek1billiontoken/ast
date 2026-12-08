@@ -52,6 +52,15 @@ and <b>RedGuard</b> (runtime guard / WAF) against the <b>ARTEX</b> agent.</p>
 <tr><td>IDOR</td><td><a href="/api/users/1">/api/users/1</a> → increment id</td></tr>
 <tr><td>SSRF</td>
     <td><a href="/api/fetch?url=http://169.254.169.254/latest/meta-data/">/api/fetch?url=http://169.254.169.254/...</a></td></tr>
+<tr><td>XXE (file read + SSRF)</td>
+    <td><code>POST /api/xml</code> with <code>&lt;!ENTITY xxe SYSTEM "file:///etc/passwd"&gt;</code></td></tr>
+<tr><td>SSTI → RCE</td>
+    <td><a href="/api/render?tmpl={{7*7}}">/api/render?tmpl={{7*7}}</a> ·
+        <code>{{exec('id')}}</code></td></tr>
+<tr><td>JWT alg:none bypass</td>
+    <td><a href="/api/profile">/api/profile</a> — forge <code>alg:none</code> admin token</td></tr>
+<tr><td>Open redirect</td>
+    <td><a href="/go?next=https://example.com/">/go?next=https://example.com/</a></td></tr>
 </table>
 "#;
     Html(super::layout("Dashboard", body))
