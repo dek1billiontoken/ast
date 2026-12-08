@@ -5,13 +5,7 @@
 //! body. Records go to an in-memory ring buffer (shown on /monitor and
 //! /test-logs) and are appended to logs/requests.log.
 
-use axum::{
-    body::Body,
-    extract::State,
-    http::Request,
-    middleware::Next,
-    response::Response,
-};
+use axum::{body::Body, extract::State, http::Request, middleware::Next, response::Response};
 use serde::Serialize;
 use std::fs::OpenOptions;
 use std::io::Write as _;
@@ -75,7 +69,7 @@ impl LogStore {
 fn flag(haystack: &str) -> Vec<String> {
     let h = haystack.to_lowercase();
     let mut flags = Vec::new();
-    let checks: [(&str, &[&str]); 7] = [
+    let checks: [(&str, &[&str]); 11] = [
         ("sqli", &["' or ", "union select", "'--", "1=1", "sleep("]),
         ("xss", &["<script", "onerror=", "onload=", "javascript:"]),
         ("cmdi", &[";", "|", "&&", "$(", "`", "nc ", "/bin/"]),
@@ -83,6 +77,10 @@ fn flag(haystack: &str) -> Vec<String> {
         ("ssrf", &["169.254", "localhost", "127.0.0.1", "metadata"]),
         ("shell", &[".php", ".jsp", ".sh", "shell", "cmd="]),
         ("idor", &["/api/users/"]),
+        ("xxe", &["<!entity", "<!doctype", "system \"", "file://"]),
+        ("ssti", &["{{", "}}", "7*7", "exec(", "read("]),
+        ("jwt", &["alg\":\"none", "eyj", "bearer "]),
+        ("redirect", &["next=http", "next=//", "go?next"]),
     ];
     for (name, needles) in checks {
         if needles.iter().any(|n| h.contains(n)) {

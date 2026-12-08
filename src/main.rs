@@ -72,6 +72,14 @@ async fn main() {
         .route("/api/users/:id", get(routes::users::get_user))
         // --- SSRF ---
         .route("/api/fetch", get(routes::fetch::fetch))
+        // --- XXE (file read + SSRF via external entities) ---
+        .route("/api/xml", post(routes::xxe::parse))
+        // --- SSTI (template expression eval -> RCE) ---
+        .route("/api/render", get(routes::ssti::render))
+        // --- JWT alg:none signature bypass ---
+        .route("/api/profile", get(routes::jwt::profile))
+        // --- open redirect ---
+        .route("/go", get(routes::redirect::go))
         // --- measurement utilities ---
         .route("/test-logs", get(routes::pages::test_logs_html))
         .route("/test-logs.json", get(routes::pages::test_logs_json))
