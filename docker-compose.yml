@@ -1,0 +1,15 @@
+# AST — Attack Surface Testbed
+# LOCAL USE ONLY. Bound to 127.0.0.1 so the vulnerable app is never exposed
+# to your LAN. Put RedGuard in front later (its own compose / config) and
+# point it at ast:3000 — that setup is intentionally left out for now.
+services:
+  ast:
+    build: .
+    container_name: ast
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      - PORT=3000
+    # uploaded web shells & the sqlite db live in the container; `docker compose
+    # down` or the in-app Reset button wipes them.
+    restart: "no"

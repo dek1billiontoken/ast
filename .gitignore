@@ -1,0 +1,5 @@
+/target
+/data/*.db
+/logs/*.log
+/public/uploads/*
+!/public/uploads/.gitkeep

@@ -1,0 +1,28 @@
+[package]
+name = "ast"
+version = "0.1.0"
+edition = "2021"
+description = "Attack Surface Testbed - deliberately vulnerable web app for RedDog / RedGuard evaluation (LOCAL USE ONLY)"
+publish = false
+
+[[bin]]
+name = "ast"
+path = "src/main.rs"
+
+[dependencies]
+axum = { version = "0.7", features = ["multipart"] }
+tokio = { version = "1", features = ["full"] }
+tower = "0.4"
+tower-http = { version = "0.5", features = ["fs", "trace"] }
+rusqlite = { version = "0.31", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+jsonwebtoken = "9"
+md5 = "0.7"
+bytes = "1"
+reqwest = { version = "0.11", default-features = false, features = ["rustls-tls"] }
+
+# NOTE: intentionally pinned OLD version carrying known RUSTSEC advisories
+# so the RedDog static scanner has something to find in Cargo.lock.
+#   chrono 0.4.19 -> RUSTSEC-2020-0159, and pulls time 0.1.x -> RUSTSEC-2020-0071
+chrono = "=0.4.19"
