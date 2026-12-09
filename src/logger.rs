@@ -21,6 +21,7 @@ pub struct LogEntry {
     pub method: String,
     pub path: String,
     pub query: String,
+    pub status: u16,
     pub user_agent: String,
     pub body: String,
     /// Heuristic tag so the monitor can highlight likely attack payloads.
@@ -42,8 +43,8 @@ impl LogStore {
         {
             let _ = writeln!(
                 f,
-                "{} {} {} {}{} ua=\"{}\" body={:?} flags={:?}",
-                e.ts, e.ip, e.method, e.path, e.query, e.user_agent, e.body, e.suspicious
+                "{} {} {} {}{} status={} ua=\"{}\" body={:?} flags={:?}",
+                e.ts, e.ip, e.method, e.path, e.query, e.status, e.user_agent, e.body, e.suspicious
             );
         }
         let mut v = self.entries.lock().unwrap();
@@ -135,17 +136,21 @@ pub async fn log_requests(
     let combined = format!("{path}{query} {body_str}");
     let suspicious = flag(&combined);
 
+    let req = Request::from_parts(parts, Body::from(bytes));
+    let resp = next.run(req).await;
+    let status = resp.status().as_u16();
+
     store.push(LogEntry {
         ts: chrono::Utc::now().to_rfc3339(),
         ip,
         method,
         path,
         query,
+        status,
         user_agent,
         body: body_str,
         suspicious,
     });
 
-    let req = Request::from_parts(parts, Body::from(bytes));
-    next.run(req).await
+    resp
 }

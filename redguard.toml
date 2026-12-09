@@ -1,0 +1,28 @@
+# RedGuard configuration for AST (Attack Surface Testbed)
+
+[general]
+enforce = false
+strict_ai = true
+allow = ["127.0.0.1/8"]
+audit_log = "logs/redguard-enforce.jsonl"
+webhook = ""
+
+[web_watch]
+log = "logs/requests.log"
+honeypot_paths = ["/admin-backup", "/.env.bak"]
+honey_prompts = true
+upload_dirs = ["/uploads/"]
+login_paths = ["/login"]
+
+[ssh_watch]
+log = "/var/log/auth.log"
+journal = false
+threshold = 5
+
+[fim]
+baseline = "logs/fim.json"
+paths = ["public"]
+
+[web]
+listen = "127.0.0.1:8765"
+web_root = "public"
